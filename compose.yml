@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: inventory-api
+    # Підтягуємо змінні з .env
+    env_file:
+      - .env
+    # Мапимо порт контейнера на порт хоста
+    ports:
+      - "3000:3000"
+      - "9229:9229"   # для node --inspect
+    depends_on:
+      - db
+    volumes:
+      - .:/usr/src/app          # щоб nodemon бачив зміни
+      - /usr/src/app/node_modules
+    command: ["npm", "run", "dev"]  # nodemon в контейнері
+
+  db:
+    image: postgres:16
+    container_name: inventory-db
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  db-data:
