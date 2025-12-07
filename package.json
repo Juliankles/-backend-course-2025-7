@@ -4,19 +4,16 @@
   "description": "Lab 7 - Inventory service with Docker, dotenv and PostgreSQL",
   "main": "index.js",
   "type": "module",
-
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
     "debug": "node --inspect=0.0.0.0:9229 index.js"
   },
-
   "author": "Julianlkes",
   "license": "ISC",
-
   "dependencies": {
     "commander": "^13.0.0",
-    "dotenv": "^16.4.5",
+    "dotenv": "^16.6.1",
     "express": "^4.21.0",
     "multer": "^1.4.5-lts.1",
     "pg": "^8.11.3",
@@ -25,7 +22,6 @@
     "swagger-ui-express": "^5.0.1",
     "uuid": "^13.0.0"
   },
-
   "devDependencies": {
     "nodemon": "^3.1.0"
   }
