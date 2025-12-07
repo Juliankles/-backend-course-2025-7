@@ -1,22 +1,31 @@
 {
-  "name": "backend-course-2025-6",
+  "name": "backend-course-2025-7",
   "version": "1.0.0",
-  "description": "Lab 6 - Inventory service",
+  "description": "Lab 7 - Inventory service with Docker, dotenv and PostgreSQL",
   "main": "index.js",
+  "type": "module",
+
   "scripts": {
-    "start": "node index.js --host 127.0.0.1 --port 3000 --cache ./cache",
-    "dev": "nodemon index.js --host 127.0.0.1 --port 3000 --cache ./cache"
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "debug": "node --inspect=0.0.0.0:9229 index.js"
   },
-  "keywords": [],
-  "author": "Juliankles",
+
+  "author": "Julianlkes",
   "license": "ISC",
+
   "dependencies": {
     "commander": "^13.0.0",
+    "dotenv": "^16.4.5",
     "express": "^4.21.0",
     "multer": "^1.4.5-lts.1",
+    "pg": "^8.11.3",
     "superagent": "^10.0.0",
-    "swagger-ui-express": "^5.0.0"
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^13.0.0"
   },
+
   "devDependencies": {
     "nodemon": "^3.1.0"
   }
