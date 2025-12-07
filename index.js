@@ -1,6 +1,3 @@
-// ----------------------
-// ТВОЇ ІМПОРТИ (ЗБЕРЕЖЕНО)
-// ----------------------
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -11,17 +8,11 @@ const { Command } = require('commander');
 const swaggerUi = require('swagger-ui-express');
 const superagent = require('superagent');
 
-// ----------------------
-// ДОДАНО ДЛЯ ЛР7
-// ----------------------
 require('dotenv').config();     // <── Підключає .env
 const { Pool } = require("pg"); // <── PostgreSQL
 
 console.log('Superagent version:', superagent.VERSION || 'installed');
 
-// ----------------------
-// COMMANDER (твій, не чіпаю)
-// ----------------------
 const program = new Command();
 
 program
@@ -41,9 +32,6 @@ if (!fs.existsSync(CACHE_DIR)) {
   console.log('Створено теку кешу:', CACHE_DIR);
 }
 
-// ----------------------
-// ТВОЇ ЗМІННІ (не ламаю)
-// ----------------------
 let nextId = 1;
 const inventory = [];
 
@@ -51,9 +39,6 @@ function findItemById(id) {
   return inventory.find((item) => item.id === id);
 }
 
-// ----------------------
-// PostgreSQL підʼєднання (ЛР7)
-// ----------------------
 const pool = new Pool({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT),
@@ -62,24 +47,15 @@ const pool = new Pool({
   database: process.env.DB_NAME
 });
 
-// тестуємо зʼєднання
 pool.connect()
   .then(() => console.log("Connected to PostgreSQL"))
   .catch(err => console.error("PostgreSQL connection error:", err));
 
-
-// ----------------------
-// EXPRESS (твій, не міняю)
-// ----------------------
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(__dirname));
 
-
-// ----------------------
-// MULTER (твій, не міняю)
-// ----------------------
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, CACHE_DIR);
@@ -92,10 +68,6 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
-
-// ----------------------
-// Swagger (твій, не чіпав)
-// ----------------------
 const swaggerDocument = {
   openapi: '3.0.0',
   info: {
@@ -112,18 +84,6 @@ const swaggerDocument = {
 };
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-
-
-// =================================================================
-//                          !!! ЛР7 ДОПОВНЕННЯ !!!
-// =================================================================
-// Кожен раз, коли твій сервіс щось записує → тепер дані зберігаються
-// і у твоєму JS-масиві (як було), і в PostgreSQL (вимога ЛР7).
-
-
-// ----------------------
-// POST /register  (додано запис у БД)
-// ----------------------
 app.post('/register', upload.single('photo'), async (req, res) => {
   const { inventory_name, description } = req.body;
 
@@ -143,10 +103,8 @@ app.post('/register', upload.single('photo'), async (req, res) => {
     photo: photoFilename ? `/inventory/${id}/photo` : null
   };
 
-  // ❗ ТВОЯ СТАРА ЛОГІКА — ЗБЕРІГАЄМО
   inventory.push(item);
 
-  // ❗ ЛР7: тепер зберігаємо і в БД
   try {
     await pool.query(
       "INSERT INTO inventory (id, name, description, photo_path) VALUES ($1, $2, $3, $4)",
@@ -159,10 +117,6 @@ app.post('/register', upload.single('photo'), async (req, res) => {
   return res.status(201).json(item);
 });
 
-
-// ----------------------
-// GET /inventory — ТЕПЕР ЧИТАЄ З БД
-// ----------------------
 app.get('/inventory', async (req, res) => {
   try {
     const result = await pool.query("SELECT * FROM inventory ORDER BY id ASC");
@@ -173,10 +127,6 @@ app.get('/inventory', async (req, res) => {
   }
 });
 
-
-// ----------------------
-// GET /inventory/:id — БД + fallback до твого масиву
-// ----------------------
 app.get('/inventory/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
 
@@ -190,17 +140,12 @@ app.get('/inventory/:id', async (req, res) => {
     console.error("DB error");
   }
 
-  // fallback
   const item = findItemById(id);
   if (!item) return res.status(404).json({ error: 'Річ не знайдена' });
 
   return res.status(200).json(item);
 });
 
-
-// ----------------------
-// PUT /inventory/:id — оновлюємо і БД, і масив
-// ----------------------
 app.put('/inventory/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const item = findItemById(id);
@@ -226,10 +171,6 @@ app.put('/inventory/:id', async (req, res) => {
   return res.status(200).json(item);
 });
 
-
-// ----------------------
-// GET /inventory/:id/photo  (твій — не змінюю)
-// ----------------------
 app.get('/inventory/:id/photo', (req, res) => {
   const id = parseInt(req.params.id, 10);
   const item = findItemById(id);
@@ -278,10 +219,6 @@ app.put('/inventory/:id/photo', upload.single('photo'), async (req, res) => {
   return res.status(200).json(item);
 });
 
-
-// ----------------------
-// DELETE /inventory/:id — видаляємо з БД + масиву
-// ----------------------
 app.delete('/inventory/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const index = inventory.findIndex((item) => item.id === id);
@@ -306,10 +243,6 @@ app.delete('/inventory/:id', async (req, res) => {
   return res.status(200).json({ message: 'Річ видалено' });
 });
 
-
-// ----------------------
-// POST /search (твій, не ламав)
-// ----------------------
 app.post('/search', (req, res) => {
   const id = parseInt(req.body.id, 10);
   const hasPhoto = !!req.body.has_photo;
@@ -329,18 +262,10 @@ app.post('/search', (req, res) => {
   return res.status(201).json(result);
 });
 
-
-// ----------------------
-// ОБРОБКА ПОМИЛОК (твій)
-// ----------------------
 app.use((req, res) => {
   res.status(404).send('Not found');
 });
 
-
-// ----------------------
-// СТАРТ СЕРВЕРА (твій, не змінюю)
-// ----------------------
 const server = http.createServer(app);
 
 server.listen(PORT, HOST, () => {
